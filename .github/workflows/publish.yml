@@ -54,12 +54,15 @@ jobs:
       - run: npm run build
       - run: npm test
 
-      - name: Lint, build and publish
-        working-directory: ${{ steps.package.outputs.dir }}
+      # Runs in the root, since npm config does not work inside a workspace.
+      - name: Set the npm token
         run: |
           if [ -n "$NPM_TOKEN" ]; then
             npm config set //registry.npmjs.org/:_authToken "$NPM_TOKEN" --location=user
           fi
-          npm run release
         env:
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Lint, build and publish
+        working-directory: ${{ steps.package.outputs.dir }}
+        run: npm run release
