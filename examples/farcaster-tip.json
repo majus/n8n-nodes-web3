@@ -18,7 +18,7 @@
 			},
 			"id": "848cd2ac-eeb4-4071-b2cf-18002c2cba5b",
 			"name": "Display statement",
-			"type": "@majus/n8n-nodes-web3.farcasterFrameBuilder",
+			"type": "@majus/n8n-nodes-farcaster.farcasterFrameBuilder",
 			"typeVersion": 1,
 			"position": [840, -40]
 		},
@@ -30,7 +30,7 @@
 			},
 			"id": "813ab831-4993-4034-8657-347aeed1669d",
 			"name": "Build Tx",
-			"type": "@majus/n8n-nodes-web3.farcasterTxBuilder",
+			"type": "@majus/n8n-nodes-farcaster.farcasterTxBuilder",
 			"typeVersion": 1,
 			"position": [620, 160]
 		},
@@ -97,7 +97,7 @@
 			},
 			"id": "6b9ae3ee-6d26-4ae9-a80f-fc0b6c9cbdf2",
 			"name": "Request address",
-			"type": "@majus/n8n-nodes-web3.farcasterFrameBuilder",
+			"type": "@majus/n8n-nodes-farcaster.farcasterFrameBuilder",
 			"typeVersion": 1,
 			"position": [840, -440]
 		},
@@ -179,7 +179,7 @@
 			},
 			"id": "b4abf4b4-a0dc-4263-8ef1-a8ad24abddbe",
 			"name": "Display result",
-			"type": "@majus/n8n-nodes-web3.farcasterFrameBuilder",
+			"type": "@majus/n8n-nodes-farcaster.farcasterFrameBuilder",
 			"typeVersion": 1,
 			"position": [840, -240]
 		}

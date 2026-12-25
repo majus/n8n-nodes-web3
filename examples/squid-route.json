@@ -49,7 +49,7 @@
         "amount": 0.1,
         "slippage": 1
       },
-      "type": "@majus/n8n-nodes-web3.squidRouter",
+      "type": "@majus/n8n-nodes-squid.squidRouter",
       "typeVersion": 1,
       "position": [
         1080,
@@ -68,7 +68,7 @@
       "parameters": {
         "operation": "tokens"
       },
-      "type": "@majus/n8n-nodes-web3.squidRouter",
+      "type": "@majus/n8n-nodes-squid.squidRouter",
       "typeVersion": 1,
       "position": [
         -20,

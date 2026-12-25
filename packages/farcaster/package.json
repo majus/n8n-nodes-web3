@@ -1,0 +1,52 @@
+{
+	"name": "@majus/n8n-nodes-farcaster",
+	"version": "0.2.0",
+	"description": "n8n nodes for building Farcaster frames and transaction requests",
+	"keywords": [
+		"n8n-community-node-package",
+		"web3",
+		"blockchain",
+		"farcaster",
+		"frames"
+	],
+	"license": "MIT",
+	"homepage": "https://github.com/majus/n8n-nodes-web3/tree/main/packages/farcaster#readme",
+	"author": {
+		"name": "Majus R&D",
+		"email": "contact@majus.org"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/majus/n8n-nodes-web3.git",
+		"directory": "packages/farcaster"
+	},
+	"engines": {
+		"node": ">=18.10"
+	},
+	"scripts": {
+		"build": "tsc && gulp --gulpfile ../../gulpfile.js --cwd . build:icons",
+		"dev": "tsc --watch",
+		"prepublishOnly": "npm run build"
+	},
+	"files": [
+		"dist",
+		"!dist/*.tsbuildinfo"
+	],
+	"publishConfig": {
+		"access": "public"
+	},
+	"n8n": {
+		"n8nNodesApiVersion": 1,
+		"credentials": [],
+		"nodes": [
+			"dist/nodes/FarcasterFrameBuilder/FarcasterFrameBuilder.node.js",
+			"dist/nodes/FarcasterTxBuilder/FarcasterTxBuilder.node.js"
+		]
+	},
+	"peerDependencies": {
+		"n8n-workflow": "*"
+	},
+	"dependencies": {
+		"jsdom": "^26.0.0"
+	}
+}

@@ -1,17 +1,7 @@
 {
-	"name": "@majus/n8n-nodes-web3",
-	"version": "0.1.6",
+	"name": "n8n-nodes-web3",
+	"private": true,
 	"description": "Collection of custom n8n nodes for web3 & blockchain integration",
-	"keywords": [
-		"n8n-community-node-package",
-		"squid",
-		"farcaster",
-		"lilypad",
-		"web3",
-		"blockchain",
-		"ethereum",
-		"flow"
-	],
 	"license": "MIT",
 	"homepage": "https://github.com/majus/n8n-nodes-web3",
 	"author": {
@@ -20,44 +10,22 @@
 	},
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/majus/n8n-nodes-web3.git"
+		"url": "git+https://github.com/majus/n8n-nodes-web3.git"
 	},
 	"engines": {
-		"node": ">=18.10",
-		"pnpm": ">=9.1"
+		"node": ">=18.10"
 	},
-	"main": "index.js",
+	"workspaces": [
+		"packages/*"
+	],
 	"scripts": {
 		"preinstall": "npx only-allow npm",
-		"build": "tsc && gulp build:icons",
-		"dev": "tsc --watch",
-		"format": "prettier nodes credentials --write",
-		"lint": "eslint nodes credentials package.json",
-		"lintfix": "eslint nodes credentials package.json --fix",
-		"prepublishOnly": "npm run build && npm run lint -c .eslintrc.prepublish.js nodes credentials package.json"
-	},
-	"files": [
-		"dist"
-	],
-	"n8n": {
-		"n8nNodesApiVersion": 1,
-		"credentials": [
-			"dist/credentials/EthereumApi.credentials.js",
-			"dist/credentials/LilypadCredentialsApi.credentials.js",
-			"dist/credentials/SquidApi.credentials.js",
-			"dist/credentials/FlowChainApi.credentials.js"
-		],
-		"nodes": [
-			"dist/nodes/Ethereum/EthereumTxBuilder.node.js",
-			"dist/nodes/Ethereum/EthereumTxExecutor.node.js",
-			"dist/nodes/FarcasterFrameBuilder/FarcasterFrameBuilder.node.js",
-			"dist/nodes/FarcasterTxBuilder/FarcasterTxBuilder.node.js",
-			"dist/nodes/LilypadGenericJob/LilypadGenericJob.node.js",
-			"dist/nodes/LilypadLlama3Job/LilypadLlama3Job.node.js",
-			"dist/nodes/SquidRouter/SquidRouter.node.js",
-			"dist/nodes/Flow/FlowChainQuery.node.js",
-			"dist/nodes/Flow/FlowChainMutate.node.js"
-		]
+		"build": "npm run build --workspaces",
+		"format": "prettier \"packages/*/{nodes,credentials}/**/*.{ts,js}\" --write",
+		"lint": "eslint \"packages/*/nodes/**/*.ts\" \"packages/*/credentials/**/*.ts\" \"packages/*/package.json\"",
+		"lintfix": "eslint \"packages/*/nodes/**/*.ts\" \"packages/*/credentials/**/*.ts\" \"packages/*/package.json\" --fix",
+		"test": "node --test test/packages.test.js",
+		"release": "npm run build && eslint -c .eslintrc.prepublish.js \"packages/*/nodes/**/*.ts\" \"packages/*/credentials/**/*.ts\" \"packages/*/package.json\" && npm test && npm publish"
 	},
 	"devDependencies": {
 		"@types/lodash": "^4.17.16",
@@ -67,19 +35,5 @@
 		"gulp": "^4.0.2",
 		"prettier": "^3.3.2",
 		"typescript": "^5.5.3"
-	},
-	"peerDependencies": {
-		"n8n-workflow": "*"
-	},
-	"dependencies": {
-		"@0xsquid/sdk": "^2.8.11",
-		"@0xsquid/squid-types": "^0.1.146",
-		"@onflow/fcl": "^1.15.0",
-		"@onflow/types": "^1.4.1",
-		"elliptic": "^6.6.1",
-		"ethers": "^6.14.4",
-		"jsdom": "^26.0.0",
-		"lodash": "^4.17.21",
-		"sha3": "^2.1.4"
 	}
 }

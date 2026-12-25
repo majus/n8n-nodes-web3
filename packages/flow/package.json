@@ -1,0 +1,58 @@
+{
+	"name": "@majus/n8n-nodes-flow",
+	"version": "0.2.0",
+	"description": "n8n nodes for querying and mutating the Flow blockchain",
+	"keywords": [
+		"n8n-community-node-package",
+		"web3",
+		"blockchain",
+		"flow",
+		"fcl"
+	],
+	"license": "MIT",
+	"homepage": "https://github.com/majus/n8n-nodes-web3/tree/main/packages/flow#readme",
+	"author": {
+		"name": "Majus R&D",
+		"email": "contact@majus.org"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/majus/n8n-nodes-web3.git",
+		"directory": "packages/flow"
+	},
+	"engines": {
+		"node": ">=18.10"
+	},
+	"scripts": {
+		"build": "tsc && gulp --gulpfile ../../gulpfile.js --cwd . build:icons",
+		"dev": "tsc --watch",
+		"prepublishOnly": "npm run build"
+	},
+	"files": [
+		"dist",
+		"!dist/*.tsbuildinfo"
+	],
+	"publishConfig": {
+		"access": "public"
+	},
+	"n8n": {
+		"n8nNodesApiVersion": 1,
+		"credentials": [
+			"dist/credentials/FlowChainApi.credentials.js"
+		],
+		"nodes": [
+			"dist/nodes/Flow/FlowChainQuery.node.js",
+			"dist/nodes/Flow/FlowChainMutate.node.js"
+		]
+	},
+	"peerDependencies": {
+		"n8n-workflow": "*"
+	},
+	"dependencies": {
+		"@onflow/fcl": "^1.15.0",
+		"@onflow/types": "^1.4.1",
+		"elliptic": "^6.6.1",
+		"lodash": "^4.17.21",
+		"sha3": "^2.1.4"
+	}
+}
