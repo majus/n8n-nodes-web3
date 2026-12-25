@@ -46,7 +46,7 @@
         "targetChain": "={{ $json.tokens[1].chainId }}",
         "sourceToken": "={{ $json.tokens[0].address }}",
         "targetToken": "={{ $json.tokens[1].address }}",
-        "amount": 0.1,
+        "amount": "0.1",
         "slippage": 1
       },
       "type": "@majus/n8n-nodes-squid.squidRouter",

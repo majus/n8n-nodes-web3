@@ -1,0 +1,21 @@
+{
+	"node": "@majus/n8n-nodes-ethereum.ethereum",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": [
+		"Finance & Accounting",
+		"Development"
+	],
+	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://github.com/majus/n8n-nodes-web3/blob/main/packages/ethereum/README.md#credentials"
+			}
+		],
+		"primaryDocumentation": [
+			{
+				"url": "https://ethereum.org/en/developers/docs/transactions/"
+			}
+		]
+	}
+}

@@ -1,0 +1,11 @@
+{
+	"git": {
+		"tagName": "squid@${version}",
+		"tagMatch": "squid@*",
+		"commitsPath": ".",
+		"commitMessage": "Release @majus/n8n-nodes-squid ${version}"
+	},
+	"github": {
+		"releaseName": "@majus/n8n-nodes-squid ${version}"
+	}
+}

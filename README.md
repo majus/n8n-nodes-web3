@@ -8,19 +8,26 @@
 
 Each integration is a separate community package, so install only what you need:
 
-| Package | Nodes |
+| Package | Operations |
 | --- | --- |
-| [`@majus/n8n-nodes-ethereum`](./packages/ethereum) | Ethereum Transaction builder, Ethereum Transaction executor |
-| [`@majus/n8n-nodes-farcaster`](./packages/farcaster) | Farcaster: Frame builder, Farcaster: Transaction builder |
-| [`@majus/n8n-nodes-flow`](./packages/flow) | Flow Query, Flow Mutate |
-| [`@majus/n8n-nodes-lilypad`](./packages/lilypad) | Lilypad Generic Job, Lilypad Llama3 Job |
-| [`@majus/n8n-nodes-squid`](./packages/squid) | Squid Router |
+| [`@majus/n8n-nodes-ethereum`](./packages/ethereum) | Send, sign and broadcast EVM transactions |
+| [`@majus/n8n-nodes-flow`](./packages/flow) | Run scripts and send transactions on Flow |
+| [`@majus/n8n-nodes-squid`](./packages/squid) | Build and track cross-chain swaps with Squid Router |
 
 Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes/installation/) in the n8n community nodes documentation.
 
 ### Migrating from `@majus/n8n-nodes-web3`
 
-The combined package is superseded by the packages above. n8n identifies a node by its package name, so existing workflows must be updated: export the workflow, replace the `@majus/n8n-nodes-web3.` prefix of each node `type` with the new package name (e.g. `@majus/n8n-nodes-web3.squidRouter` becomes `@majus/n8n-nodes-squid.squidRouter`), then import it again. Node, parameter and credential type names are unchanged. Uninstall the combined package once no workflow uses it.
+The combined package is superseded by the packages above. Credentials keep working, but the nodes in existing workflows have to be replaced:
+
+| Old node | Replacement |
+| --- | --- |
+| Ethereum: Transaction builder | Ethereum node, Sign operation |
+| Ethereum: Transaction executor | Ethereum node, Broadcast operation (or Send, to sign and send in one step) |
+| Flow Query, Flow Mutate | Flow node, Query and Mutate operations. A transaction that fails on chain now fails the node. |
+| Squid Router | Squid Router node from the new package. Check the amounts: they now use the decimals of the token. |
+| Lilypad Generic Job, Lilypad Llama3 Job | None. The Lilypad job API is no longer available. |
+| Farcaster: Frame builder, Transaction builder | None. Farcaster replaced Frames v1 with Mini Apps. |
 
 ## Motivation
 
@@ -49,17 +56,7 @@ There are many clear evidences that web3 integration is demanded by no-code deve
 
 With **n8n × web3**, no-code developers can effortlessly add blockchain features to their workflows. Plus, pro web3 developers can quickly prototype their decentralized apps and blockchain solutions without the hassle.
 
-Currently, there are following custom nodes available:
-
-- "Ethereum Transaction builder" — allows to build and sign EVM transactions data.
-- "Ethereum Transaction executor" — allows to execute EVM transactions data.
-- "Farcaster: Frame builder" — allows to build [Farcaster frames standard](https://docs.farcaster.xyz/developers/frames/) compliant HTML markup.
-- "Farcaster: Transaction builder" — simplifies creating [Farcaster frames standard](https://docs.farcaster.xyz/developers/frames/) compliant transaction request data.
-- "Lilypad Generic Job" — allows to issue generic job to the [Lilypad](https://lilypad.tech/) TEE.
-- "Lilypad Llama3 Job" — allows to issue Llama3 specific job to the [Lilypad](https://lilypad.tech/) TEE.
-- "Squid Router" — allows to perform token swaps between different blockchains via the [Squid Router](https://www.squidrouter.com/) API.
-- "Flow Mutate" — allows to perform the [Flow blockchain](https://flow.com) write operations via FVM.
-- "Flow Query" — allows to perform the [Flow blockchain](https://flow.com) read operations via FVM.
+Each package README describes its operations and credentials.
 
 <!-- ## Credentials
 
@@ -83,35 +80,17 @@ Allow to transfer an arbitrary amount of ETH from one account to another on EVM 
 
 ![Screenshot from 2025-04-03 21-59-32](https://github.com/user-attachments/assets/d7dab2bb-df5c-4100-a1de-2e6833b9a559)
 
-Custom nodes used: Ethereum Frame builder, Ethereum Transaction Builder.
+Custom nodes used: Ethereum.
 
 How to use:
 
 1. Create a new empty workflow.
 1. Import `examples/ethereum-tx.json` into the workflow.
-1. Double-click on each of the Ethereum nodes and choose Ethereum API access credentials.
+1. Double-click on the first Ethereum node and choose Ethereum API access credentials.
 1. Execute the workflow manually.
 1. Double-click on the rightmost node and check the transaction receipt data.
 
 [Screencast from 2025-04-03 21-58-55.webm](https://github.com/user-attachments/assets/3490764c-99f2-4142-84d3-223177c05e01)
-
-### Farcaster tip
-
-Allow users to make a small tip in ETH to any address via Farcaster.
-
-![Screenshot from 2025-04-01 22-03-39](https://github.com/user-attachments/assets/f071ee58-a5b0-4afa-92d3-d14d90614098)
-
-Custom nodes used: Farcaster Frame builder, Farcaster Transaction Builder.
-
-How to use:
-
-1. Create a new empty workflow.
-1. Import `examples/farcaster-tip.json` into the workflow.
-1. Activate the workflow.
-1. Copy "Production URL" from the "Webhook" trigger node.
-1. Post this link on Farcaster and test it!
-
-[Screencast from 2025-04-01 22-10-49.webm](https://github.com/user-attachments/assets/557dd305-c0e8-40c7-ba25-e29b93b7f6c2)
 
 ### Squid route
 
@@ -137,13 +116,12 @@ Fetch all token balances for a Flow account using FLIX template.
 
 ![Screenshot from 2025-04-02 15-46-07](https://github.com/user-attachments/assets/62729a4f-ec3b-47cb-9acf-f56371e3f601)
 
-Custom nodes used: Flow Query.
+Custom nodes used: Flow.
 
 How to use:
 
-1. Create a new empty worflow.
+1. Create a new empty workflow.
 1. Import `examples/flow-flix-balances.json`.
-1. Double-click on the Flow Query node and choose the Flow FVM account credentials, or create one using account address, key index and a private key.
 1. Execute the workflow manually.
 1. Double-click on the rightmost node and check the account balances.
 
@@ -166,19 +144,26 @@ Eventually, we aim to have our nodes integrated into n8n’s core, joining the e
 
 ## Development
 
-This repository is an npm workspace; each package lives in `packages/`. Run from the root:
+This repository is an npm workspace based on the official [n8n node template](https://github.com/n8n-io/n8n-nodes-starter); each package lives in `packages/`. Run from the root:
 
 ```sh
 npm ci
-npm run build                          # all packages
-npm run build -w packages/flow         # one package
+npm run build
 npm run lint
-npm test                               # checks the built packages, so build first
-npm run release -- --workspaces        # build, lint, test and publish everything
-npm run release -- -w packages/flow    # same checks, publish one package
+npm test                        # checks the built packages, so build first
+npm run dev -w packages/flow    # n8n with the node on http://localhost:5678, needs Docker or Podman
 ```
 
-Bump versions before releasing, e.g. `npm version patch -w packages/flow`. npm rejects versions that are already published, so after the first release publish only the packages you bumped. Add `--dry-run` to preview.
+### Releasing
+
+GitHub Actions publishes a package to npm, with provenance, when a tag such as `flow@0.2.1` is pushed. On an up-to-date `main`, run:
+
+```sh
+cd packages/flow
+npm run release   # bumps the version, updates the changelog, commits, tags and pushes
+```
+
+For the first release of a package, push the tag for its current version instead: `git tag flow@0.2.0 && git push origin flow@0.2.0`. npm authentication is described in [publish.yml](.github/workflows/publish.yml).
 
 ## Resources
 

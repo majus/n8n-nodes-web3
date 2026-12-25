@@ -79,6 +79,8 @@
     },
     {
       "parameters": {
+        "operation": "query",
+        "network": "testnet",
         "template": "={{ JSON.stringify($json) }}",
         "options": {
           "argsList": {
@@ -93,20 +95,14 @@
           }
         }
       },
-      "type": "@majus/n8n-nodes-flow.flowChainQuery",
+      "type": "@majus/n8n-nodes-flow.flow",
       "typeVersion": 1,
       "position": [
         -420,
         -140
       ],
       "id": "2d487f8f-a97a-43e0-b459-7254e3f7b534",
-      "name": "Flow - Query",
-      "credentials": {
-        "flowChainApi": {
-          "id": "5TugyXBZtzf9DVBi",
-          "name": "Flow Blockchain account"
-        }
-      }
+      "name": "Flow - Query"
     }
   ],
   "pinData": {},

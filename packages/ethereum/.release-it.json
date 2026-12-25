@@ -1,0 +1,11 @@
+{
+	"git": {
+		"tagName": "ethereum@${version}",
+		"tagMatch": "ethereum@*",
+		"commitsPath": ".",
+		"commitMessage": "Release @majus/n8n-nodes-ethereum ${version}"
+	},
+	"github": {
+		"releaseName": "@majus/n8n-nodes-ethereum ${version}"
+	}
+}

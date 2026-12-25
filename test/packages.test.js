@@ -5,7 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { isBuiltin } = require('node:module');
 
-const root = path.resolve(__dirname, '..', 'packages');
+const { packagesDir: root } = require('./helpers');
 
 function load(file) {
 	const className = path.basename(file).split('.')[0];
@@ -32,8 +32,12 @@ for (const id of fs.readdirSync(root)) {
 		for (const file of pkg.n8n.nodes) {
 			await t.test(file, () => {
 				const { description } = load(path.join(dir, file));
-				const icon = description.icon.replace(/^file:/, '');
-				assert.ok(fs.existsSync(path.join(dir, path.dirname(file), icon)), `missing icon ${icon}`);
+				const codex = require(path.join(dir, file.replace(/\.js$/, '.json')));
+				assert.strictEqual(codex.node, `${pkg.name}.${description.name}`);
+				for (const icon of Object.values(description.icon)) {
+					const iconPath = path.join(dir, path.dirname(file), icon.replace(/^file:/, ''));
+					assert.ok(fs.existsSync(iconPath), `missing icon ${icon}`);
+				}
 				for (const { name } of description.credentials ?? []) {
 					assert.ok(credentials.includes(name), `credential ${name} is not in this package`);
 				}
@@ -48,13 +52,14 @@ for (const id of fs.readdirSync(root)) {
 			assert.deepStrictEqual(built.sort(), [...pkg.n8n.nodes, ...pkg.n8n.credentials].sort());
 		});
 
-		await t.test('declares every module it requires', () => {
-			const declared = { ...pkg.dependencies, ...pkg.peerDependencies };
+		await t.test('needs nothing but n8n-workflow at runtime', () => {
+			assert.strictEqual(pkg.dependencies, undefined);
+			// Optional add-ons of ws, which is bundled with ethers. It works without them.
+			const allowed = ['n8n-workflow', 'bufferutil', 'utf-8-validate'];
 			for (const file of listFiles(path.join(dir, 'dist'), '.js')) {
 				for (const [, request] of fs.readFileSync(file, 'utf8').matchAll(/require\("([^"]+)"\)/g)) {
 					if (request.startsWith('.') || isBuiltin(request)) continue;
-					const name = request.split('/', request.startsWith('@') ? 2 : 1).join('/');
-					assert.ok(declared[name], `${path.relative(dir, file)} requires undeclared ${name}`);
+					assert.ok(allowed.includes(request), `${path.relative(dir, file)} requires ${request}`);
 				}
 			}
 		});

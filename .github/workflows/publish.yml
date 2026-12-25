@@ -1,0 +1,65 @@
+# Publishes one package to npm, with provenance, when its release tag is pushed.
+#
+# Tags look like `flow@0.2.0`: the folder in packages/, then the version. Create them with
+# `npm run release` inside the package folder.
+#
+# Authentication, set up once per package:
+#   - Trusted Publishing (preferred): npmjs.com > package settings > Trusted Publishers >
+#     GitHub Actions, repository majus/n8n-nodes-web3, workflow publish.yml. The package has to
+#     exist on npm first.
+#   - NPM_TOKEN repository secret: a granular token with write access to the @majus scope.
+#     Needed for the first release of a package. Remove it once Trusted Publishing is set up.
+
+name: Publish
+
+on:
+  push:
+    tags:
+      - '*@*.*.*'
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Publish to npm
+    runs-on: ubuntu-latest
+
+    permissions:
+      # Required for npm provenance and Trusted Publishing.
+      id-token: write
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Check the tag against package.json
+        id: package
+        run: |
+          dir="packages/${GITHUB_REF_NAME%@*}"
+          version="$(jq -r .version "$dir/package.json")"
+          if [ "$version" != "${GITHUB_REF_NAME##*@}" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $version in $dir"
+            exit 1
+          fi
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"
+
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+
+      - name: Lint, build and publish
+        working-directory: ${{ steps.package.outputs.dir }}
+        run: |
+          if [ -n "$NPM_TOKEN" ]; then
+            npm config set //registry.npmjs.org/:_authToken "$NPM_TOKEN" --location=user
+          fi
+          npm run release
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}

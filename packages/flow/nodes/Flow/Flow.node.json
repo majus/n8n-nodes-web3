@@ -1,0 +1,21 @@
+{
+	"node": "@majus/n8n-nodes-flow.flow",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": [
+		"Finance & Accounting",
+		"Development"
+	],
+	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://github.com/majus/n8n-nodes-web3/blob/main/packages/flow/README.md#credentials"
+			}
+		],
+		"primaryDocumentation": [
+			{
+				"url": "https://developers.flow.com/"
+			}
+		]
+	}
+}
