@@ -14,11 +14,12 @@
     },
     {
       "parameters": {
+        "operation": "sign",
         "recipient": "0xb14B3Fc37821BD26eF98354F9637c440d04BE667",
-        "value": 0.0001,
-        "additionalFields": {}
+        "value": "0.0001",
+        "options": {}
       },
-      "type": "@majus/n8n-nodes-ethereum.ethereumTxBuilder",
+      "type": "@majus/n8n-nodes-ethereum.ethereum",
       "typeVersion": 1,
       "position": [
         220,
@@ -35,26 +36,18 @@
     },
     {
       "parameters": {
-        "recipient": "={{ $json.recipient }}",
-        "value": "={{ $json.value }}",
-        "nonce": "={{ $json.nonce }}",
-        "calldata": "={{ $json.data }}",
-        "signature": "={{ $json.signature }}"
+        "operation": "broadcast",
+        "signedTransaction": "={{ $json.signedTransaction }}",
+        "options": {}
       },
-      "type": "@majus/n8n-nodes-ethereum.ethereumTxExecutor",
+      "type": "@majus/n8n-nodes-ethereum.ethereum",
       "typeVersion": 1,
       "position": [
         440,
         0
       ],
       "id": "cb239ad3-7c47-4baa-ae3a-422b2fec72dd",
-      "name": "Execute Transaction",
-      "credentials": {
-        "ethereumApi": {
-          "id": "Akzkzxq5rX10QnsY",
-          "name": "Ethereum account"
-        }
-      }
+      "name": "Execute Transaction"
     }
   ],
   "pinData": {},

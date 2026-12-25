@@ -1,28 +1,48 @@
-// @ts-nocheck
-import {
+import type {
+	IDataObject,
 	IExecuteFunctions,
 	INodeExecutionData,
 	INodeType,
 	INodeTypeDescription,
-	NodeOperationError,
 } from 'n8n-workflow';
-import { Squid } from '@0xsquid/sdk';
-import { setTimeout } from 'timers/promises';
-// import { ethers } from 'ethers';
+import { NodeConnectionTypes, NodeOperationError, sleep } from 'n8n-workflow';
+import type { SquidInfo } from './client';
+import { findToken, getInfo, getRoute, getStatus, toBaseUnits } from './client';
+
+// Squid answers with "429 Too Many Requests" if a route is requested right after the token list.
+const RATE_LIMIT_DELAY_MS = 1000;
+
+async function buildRoute(node: IExecuteFunctions, i: number, { tokens }: SquidInfo) {
+	const fromChain = String(node.getNodeParameter('sourceChain', i));
+	const fromToken = node.getNodeParameter('sourceToken', i) as string;
+	const { decimals } = findToken(tokens, fromChain, fromToken);
+	return await getRoute(node, {
+		fromAddress: node.getNodeParameter('sender', i) as string,
+		fromChain,
+		fromToken,
+		fromAmount: toBaseUnits(node.getNodeParameter('amount', i) as string | number, decimals),
+		toChain: String(node.getNodeParameter('targetChain', i)),
+		toToken: node.getNodeParameter('targetToken', i) as string,
+		toAddress: node.getNodeParameter('recipient', i) as string,
+		slippage: node.getNodeParameter('slippage', i) as number,
+	});
+}
 
 export class SquidRouter implements INodeType {
 	description: INodeTypeDescription = {
 		displayName: 'Squid Router',
 		name: 'squidRouter',
-		group: ['transform', 'output'],
+		icon: { light: 'file:../../icons/squid.svg', dark: 'file:../../icons/squid.dark.svg' },
+		group: ['transform'],
 		version: 1,
-		description: 'Squid Router action',
-		icon: 'file:SquidRouter.svg',
+		subtitle: '={{ $parameter["operation"] }}',
+		description: 'Find and track cross-chain token swaps with Squid Router',
 		defaults: {
-			name: 'Squid Router action',
+			name: 'Squid Router',
 		},
-		inputs: ['main'],
-		outputs: ['main'],
+		usableAsTool: true,
+		inputs: [NodeConnectionTypes.Main],
+		outputs: [NodeConnectionTypes.Main],
 		credentials: [
 			{
 				name: 'squidApi',
@@ -39,27 +59,29 @@ export class SquidRouter implements INodeType {
 					{
 						name: 'Build Swap Route',
 						value: 'route',
-					},
-					{
-						name: 'Execute Swap',
-						value: 'execute',
+						description: 'Get a quote and the transaction that performs the swap',
+						action: 'Build a swap route',
 					},
 					{
 						name: 'Get Swap Status',
 						value: 'status',
+						description: 'Get the progress of a swap after its transaction was sent',
+						action: 'Get a swap status',
 					},
 					{
 						name: 'List Chains',
 						value: 'chains',
+						description: 'Get the supported blockchains',
+						action: 'List chains',
 					},
 					{
 						name: 'List Tokens',
 						value: 'tokens',
+						description: 'Get the supported tokens',
+						action: 'List tokens',
 					},
 				],
 				default: 'route',
-				required: true,
-				description: 'Format of the response output',
 			},
 			{
 				displayName: 'Sender Address',
@@ -86,6 +108,32 @@ export class SquidRouter implements INodeType {
 				},
 			},
 			{
+				displayName: 'Transaction Hash',
+				name: 'transactionId',
+				type: 'string',
+				required: true,
+				default: '',
+				description: 'Hash of the swap transaction on the source chain',
+				displayOptions: {
+					show: {
+						operation: ['status'],
+					},
+				},
+			},
+			{
+				displayName: 'Request ID',
+				name: 'requestId',
+				type: 'string',
+				required: true,
+				default: '',
+				description: 'The requestId returned by Build Swap Route',
+				displayOptions: {
+					show: {
+						operation: ['status'],
+					},
+				},
+			},
+			{
 				displayName: 'Source Chain ID',
 				name: 'sourceChain',
 				type: 'string',
@@ -93,7 +141,7 @@ export class SquidRouter implements INodeType {
 				default: '',
 				displayOptions: {
 					show: {
-						operation: ['route'],
+						operation: ['route', 'status'],
 					},
 				},
 			},
@@ -105,7 +153,7 @@ export class SquidRouter implements INodeType {
 				default: '',
 				displayOptions: {
 					show: {
-						operation: ['route'],
+						operation: ['route', 'status'],
 					},
 				},
 			},
@@ -138,12 +186,11 @@ export class SquidRouter implements INodeType {
 			{
 				displayName: 'Amount',
 				name: 'amount',
-				type: 'number',
-				typeOptions: {
-					numberPrecision: 8,
-				},
+				type: 'string',
 				required: true,
 				default: '',
+				placeholder: '0.1',
+				description: 'Amount of the source token to swap, for example 0.1',
 				displayOptions: {
 					show: {
 						operation: ['route'],
@@ -156,11 +203,65 @@ export class SquidRouter implements INodeType {
 				type: 'number',
 				typeOptions: {
 					numberPrecision: 2,
+					minValue: 0,
+					maxValue: 99.99,
 				},
-				default: '',
+				required: true,
+				default: 1,
+				description: 'Maximum accepted price change, in percent',
 				displayOptions: {
 					show: {
 						operation: ['route'],
+					},
+				},
+			},
+			{
+				displayName: 'Return All',
+				name: 'returnAll',
+				type: 'boolean',
+				default: true,
+				description: 'Whether to return all results or only up to a given limit',
+				displayOptions: {
+					show: {
+						operation: ['chains', 'tokens'],
+					},
+				},
+			},
+			{
+				displayName: 'Limit',
+				name: 'limit',
+				type: 'number',
+				typeOptions: {
+					minValue: 1,
+				},
+				default: 50,
+				description: 'Max number of results to return',
+				displayOptions: {
+					show: {
+						operation: ['chains', 'tokens'],
+						returnAll: [false],
+					},
+				},
+			},
+			{
+				displayName: 'Options',
+				name: 'options',
+				type: 'collection',
+				placeholder: 'Add Option',
+				default: {},
+				options: [
+					{
+						displayName: 'Quote ID',
+						name: 'quoteId',
+						type: 'string',
+						default: '',
+						description:
+							'The route.quoteId returned by Build Swap Route. Always set it if the route has one.',
+					},
+				],
+				displayOptions: {
+					show: {
+						operation: ['status'],
 					},
 				},
 			},
@@ -168,93 +269,53 @@ export class SquidRouter implements INodeType {
 	};
 
 	async execute(this: IExecuteFunctions): Promise<INodeExecutionData[][]> {
-		const outputs = [];
 		const items = this.getInputData();
-		const { integrator } = await this.getCredentials('squidApi');
-		const squid = new Squid({
-			baseUrl: 'https://v2.api.squidrouter.com',
-			integratorId: integrator,
-		});
-		await squid.init();
-		//FIXME: Dirty fix for 429 error
-		await setTimeout(1000);
-		for (let index = 0; index < items.length; index++) {
+		const returnData: INodeExecutionData[] = [];
+		let info: SquidInfo | undefined;
+		for (let i = 0; i < items.length; i++) {
 			try {
-				const operation = this.getNodeParameter('operation', index, '') as string;
-				switch (operation) {
-					case 'route':
-						{
-							const sender = this.getNodeParameter('sender', index, '') as string;
-							const recipient = this.getNodeParameter('recipient', index, '') as string;
-							const sourceChain = this.getNodeParameter('sourceChain', index, '') as string;
-							const targetChain = this.getNodeParameter('targetChain', index, '') as string;
-							const sourceToken = this.getNodeParameter('sourceToken', index, '') as string;
-							const targetToken = this.getNodeParameter('targetToken', index, '') as string;
-							const amount = this.getNodeParameter('amount', index, 0) as number;
-							const slippage = this.getNodeParameter('slippage', index) as number;
-							const response = await squid.getRoute({
-								fromAddress: sender,
-								fromChain: sourceChain,
-								fromToken: sourceToken,
-								fromAmount: String(amount * 10 ** 18),
-								toChain: targetChain,
-								toToken: targetToken,
-								toAddress: recipient,
-								slippage,
-								// quoteOnly?: boolean;
-								// preHook?: Hook;
-								// postHook?: Omit<Hook, "fundAmount" | "fundToken">;
-								// prefer?: DexName[];
-								// receiveGasOnDestination?: boolean;
-								// fallbackAddresses?: FallbackAddress[];
-								// bypassGuardrails?: boolean;
-								// customParams?: {
-								// 	jitoTipFeeInLamports?: string;
-								// };
-							});
-							outputs.push({ json: response });
-						}
-						break;
-					case 'execute':
-						break;
-					case 'status':
-						break;
-					case 'chains':
-						for (const json of squid.chains) {
-							outputs.push({ json });
-						}
-						break;
-					case 'tokens':
-						for (const json of squid.tokens) {
-							outputs.push({ json });
-						}
-						break;
-					default:
-						// eslint-disable-next-line n8n-nodes-base/node-execute-block-wrong-error-thrown
-						throw new Error(`Unsupported action: ${operation}`);
-				}
-			} catch (error) {
-				if (error.name === 'AxiosError') {
-					error = new Error(error.response.data.message);
-				}
-				if (this.continueOnFail()) {
-					const [{ json }] = this.getInputData(index);
-					items.push({ json, error, pairedItem: index });
-				} else {
-					// Adding `itemIndex` allows other workflows to handle this error
-					if (error.context) {
-						// If the error thrown already contains the context property,
-						// only append the itemIndex
-						error.context.itemIndex = index;
-						throw error;
+				const operation = this.getNodeParameter('operation', i) as string;
+				let results: IDataObject[];
+				if (operation === 'route') {
+					if (!info) {
+						info = await getInfo(this);
+						await sleep(RATE_LIMIT_DELAY_MS);
 					}
-					throw new NodeOperationError(this.getNode(), error, {
-						itemIndex: index,
+					results = [await buildRoute(this, i, info)];
+				} else if (operation === 'status') {
+					const { quoteId } = this.getNodeParameter('options', i, {}) as { quoteId?: string };
+					results = [
+						await getStatus(this, {
+							transactionId: this.getNodeParameter('transactionId', i) as string,
+							requestId: this.getNodeParameter('requestId', i) as string,
+							fromChainId: String(this.getNodeParameter('sourceChain', i)),
+							toChainId: String(this.getNodeParameter('targetChain', i)),
+							...(quoteId && { quoteId }),
+						}),
+					];
+				} else if (operation === 'chains' || operation === 'tokens') {
+					info ??= await getInfo(this);
+					const returnAll = this.getNodeParameter('returnAll', i, true) as boolean;
+					const limit = returnAll ? undefined : (this.getNodeParameter('limit', i, 50) as number);
+					results = info[operation].slice(0, limit);
+				} else {
+					throw new NodeOperationError(this.getNode(), `Unknown operation: ${operation}`, {
+						itemIndex: i,
 					});
 				}
+				for (const json of results) {
+					returnData.push({ json, pairedItem: { item: i } });
+				}
+			} catch (error) {
+				if (!this.continueOnFail()) {
+					throw new NodeOperationError(this.getNode(), error as Error, { itemIndex: i });
+				}
+				returnData.push({
+					json: { error: (error as Error).message },
+					pairedItem: { item: i },
+				});
 			}
 		}
-		// @ts-ignore
-		return this.prepareOutputData(outputs);
+		return [returnData];
 	}
 }

@@ -1,7 +1,6 @@
 {
 	"compilerOptions": {
-		"allowJs": true,
-		"strict": false,
+		"strict": true,
 		"module": "commonjs",
 		"moduleResolution": "node",
 		"target": "es2019",
@@ -30,6 +29,7 @@
 	"include": [
 		"${configDir}/credentials/**/*",
 		"${configDir}/nodes/**/*",
+		"${configDir}/nodes/**/*.json",
 		"${configDir}/package.json"
 	]
 }

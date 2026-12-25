@@ -1,7 +1,7 @@
 {
 	"name": "@majus/n8n-nodes-squid",
 	"version": "0.2.0",
-	"description": "n8n node for cross-chain token swaps via Squid Router",
+	"description": "n8n node for cross-chain token swap routes via Squid Router",
 	"keywords": [
 		"n8n-community-node-package",
 		"web3",
@@ -20,13 +20,14 @@
 		"url": "git+https://github.com/majus/n8n-nodes-web3.git",
 		"directory": "packages/squid"
 	},
-	"engines": {
-		"node": ">=18.10"
-	},
 	"scripts": {
-		"build": "tsc && gulp --gulpfile ../../gulpfile.js --cwd . build:icons",
-		"dev": "tsc --watch",
-		"prepublishOnly": "npm run build"
+		"build": "n8n-node build",
+		"build:watch": "tsc --watch",
+		"dev": "n8n-node dev",
+		"lint": "n8n-node lint",
+		"lint:fix": "n8n-node lint --fix",
+		"release": "n8n-node release",
+		"prepublishOnly": "n8n-node prerelease"
 	},
 	"files": [
 		"dist",
@@ -37,6 +38,7 @@
 	},
 	"n8n": {
 		"n8nNodesApiVersion": 1,
+		"strict": true,
 		"credentials": [
 			"dist/credentials/SquidApi.credentials.js"
 		],
@@ -47,8 +49,10 @@
 	"peerDependencies": {
 		"n8n-workflow": "*"
 	},
-	"dependencies": {
-		"@0xsquid/sdk": "^2.8.11",
-		"@0xsquid/squid-types": "^0.1.146"
+	"auto-changelog": {
+		"tagPrefix": "squid@",
+		"appendGitLog": "-- .",
+		"commitLimit": false,
+		"hideCredit": true
 	}
 }

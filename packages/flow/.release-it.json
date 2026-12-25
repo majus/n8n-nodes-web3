@@ -1,0 +1,11 @@
+{
+	"git": {
+		"tagName": "flow@${version}",
+		"tagMatch": "flow@*",
+		"commitsPath": ".",
+		"commitMessage": "Release @majus/n8n-nodes-flow ${version}"
+	},
+	"github": {
+		"releaseName": "@majus/n8n-nodes-flow ${version}"
+	}
+}

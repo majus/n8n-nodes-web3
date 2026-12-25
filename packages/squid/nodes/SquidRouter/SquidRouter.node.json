@@ -1,0 +1,20 @@
+{
+	"node": "@majus/n8n-nodes-squid.squidRouter",
+	"nodeVersion": "1.0",
+	"codexVersion": "1.0",
+	"categories": [
+		"Finance & Accounting"
+	],
+	"resources": {
+		"credentialDocumentation": [
+			{
+				"url": "https://github.com/majus/n8n-nodes-web3/blob/main/packages/squid/README.md#credentials"
+			}
+		],
+		"primaryDocumentation": [
+			{
+				"url": "https://docs.squidrouter.com/"
+			}
+		]
+	}
+}

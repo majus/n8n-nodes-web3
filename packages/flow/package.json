@@ -1,7 +1,7 @@
 {
 	"name": "@majus/n8n-nodes-flow",
 	"version": "0.2.0",
-	"description": "n8n nodes for querying and mutating the Flow blockchain",
+	"description": "n8n node for running scripts and sending transactions on the Flow blockchain",
 	"keywords": [
 		"n8n-community-node-package",
 		"web3",
@@ -20,13 +20,14 @@
 		"url": "git+https://github.com/majus/n8n-nodes-web3.git",
 		"directory": "packages/flow"
 	},
-	"engines": {
-		"node": ">=18.10"
-	},
 	"scripts": {
-		"build": "tsc && gulp --gulpfile ../../gulpfile.js --cwd . build:icons",
-		"dev": "tsc --watch",
-		"prepublishOnly": "npm run build"
+		"build": "n8n-node build",
+		"build:watch": "tsc --watch",
+		"dev": "n8n-node dev",
+		"lint": "n8n-node lint",
+		"lint:fix": "n8n-node lint --fix",
+		"release": "n8n-node release",
+		"prepublishOnly": "n8n-node prerelease"
 	},
 	"files": [
 		"dist",
@@ -37,22 +38,21 @@
 	},
 	"n8n": {
 		"n8nNodesApiVersion": 1,
+		"strict": true,
 		"credentials": [
 			"dist/credentials/FlowChainApi.credentials.js"
 		],
 		"nodes": [
-			"dist/nodes/Flow/FlowChainQuery.node.js",
-			"dist/nodes/Flow/FlowChainMutate.node.js"
+			"dist/nodes/Flow/Flow.node.js"
 		]
 	},
 	"peerDependencies": {
 		"n8n-workflow": "*"
 	},
-	"dependencies": {
-		"@onflow/fcl": "^1.15.0",
-		"@onflow/types": "^1.4.1",
-		"elliptic": "^6.6.1",
-		"lodash": "^4.17.21",
-		"sha3": "^2.1.4"
+	"auto-changelog": {
+		"tagPrefix": "flow@",
+		"appendGitLog": "-- .",
+		"commitLimit": false,
+		"hideCredit": true
 	}
 }

@@ -12,28 +12,26 @@
 		"type": "git",
 		"url": "git+https://github.com/majus/n8n-nodes-web3.git"
 	},
-	"engines": {
-		"node": ">=18.10"
-	},
 	"workspaces": [
 		"packages/*"
 	],
 	"scripts": {
 		"preinstall": "npx only-allow npm",
 		"build": "npm run build --workspaces",
-		"format": "prettier \"packages/*/{nodes,credentials}/**/*.{ts,js}\" --write",
-		"lint": "eslint \"packages/*/nodes/**/*.ts\" \"packages/*/credentials/**/*.ts\" \"packages/*/package.json\"",
-		"lintfix": "eslint \"packages/*/nodes/**/*.ts\" \"packages/*/credentials/**/*.ts\" \"packages/*/package.json\" --fix",
-		"test": "node --test test/packages.test.js",
-		"release": "npm run build && eslint -c .eslintrc.prepublish.js \"packages/*/nodes/**/*.ts\" \"packages/*/credentials/**/*.ts\" \"packages/*/package.json\" && npm test && npm publish"
+		"lint": "npm run lint --workspaces",
+		"lint:fix": "npm run lint:fix --workspaces",
+		"format": "prettier \"packages/*/{nodes,credentials}/**/*.ts\" \"test/**/*.js\" \"scripts/*.mjs\" --write",
+		"test": "node --test test/*.test.js"
 	},
 	"devDependencies": {
-		"@types/lodash": "^4.17.16",
-		"@typescript-eslint/parser": "^7.15.0",
-		"eslint": "^8.56.0",
-		"eslint-plugin-n8n-nodes-base": "^1.16.1",
-		"gulp": "^4.0.2",
-		"prettier": "^3.3.2",
-		"typescript": "^5.5.3"
+		"@n8n/node-cli": "^1.7.4",
+		"@types/node": "^24.19.5",
+		"esbuild": "^0.27.0",
+		"eslint": "9.39.4",
+		"ethers": "^6.14.4",
+		"n8n-workflow": "^3.7.3",
+		"prettier": "3.8.3",
+		"release-it": "21.2.0",
+		"typescript": "5.9.3"
 	}
 }
