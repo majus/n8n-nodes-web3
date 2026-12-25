@@ -93,7 +93,7 @@
           }
         }
       },
-      "type": "@majus/n8n-nodes-web3.flowChainQuery",
+      "type": "@majus/n8n-nodes-flow.flowChainQuery",
       "typeVersion": 1,
       "position": [
         -420,

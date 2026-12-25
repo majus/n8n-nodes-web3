@@ -18,7 +18,7 @@
         "value": 0.0001,
         "additionalFields": {}
       },
-      "type": "@majus/n8n-nodes-web3.ethereumTxBuilder",
+      "type": "@majus/n8n-nodes-ethereum.ethereumTxBuilder",
       "typeVersion": 1,
       "position": [
         220,
@@ -41,7 +41,7 @@
         "calldata": "={{ $json.data }}",
         "signature": "={{ $json.signature }}"
       },
-      "type": "@majus/n8n-nodes-web3.ethereumTxExecutor",
+      "type": "@majus/n8n-nodes-ethereum.ethereumTxExecutor",
       "typeVersion": 1,
       "position": [
         440,

@@ -4,28 +4,33 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Overview
 
-`@majus/n8n-nodes-web3` is an n8n community node package adding web3 integrations: Ethereum/EVM transactions, Farcaster frames, Squid swaps, Lilypad jobs and Flow scripts.
+npm workspace of n8n community node packages adding web3 integrations, one per service: `packages/{ethereum,farcaster,flow,lilypad,squid}`, published as `@majus/n8n-nodes-<name>`. They replace the combined `@majus/n8n-nodes-web3` package; the root `package.json` is private.
 
 ## Commands
 
-Use npm (a `preinstall` hook rejects other package managers). The Node version is in `.nvmrc`.
+Use npm (a `preinstall` hook rejects other package managers). The Node version is in `.nvmrc`. Run from the root:
 
 ```sh
 npm ci
-npm run build     # tsc, then gulp copies node/credential icons (png/svg) into dist/
-npm run dev       # tsc --watch; does not copy icons, so run build once first
-npm run lint      # eslint with n8n-nodes-base rules; also checks package.json
+npm run build     # per package: tsc, then gulp copies node/credential icons (png/svg) into dist/
+npm run build -w packages/flow
+npm run dev -w packages/flow   # tsc --watch; does not copy icons, so run build once first
+npm run lint      # eslint with n8n-nodes-base rules; also checks each package.json
 npm run lintfix
+npm test          # needs a prior build
 npm run format    # prettier (tabs, single quotes, 100 columns)
+npm run release -- -w packages/flow   # build, lint, test, then npm publish with the given args
 ```
 
-There is no test suite. To try nodes manually, import the workflows from `examples/` into an n8n instance with this package installed; the README describes each one.
+`test/packages.test.js` only checks packaging: declared nodes and credentials load from `dist`, icons exist, and every required module is a declared dependency. Node behaviour is untested; to try nodes manually, import the workflows from `examples/` into an n8n instance with the packages installed.
 
 ## Architecture
 
-- n8n loads only what the `n8n.nodes` and `n8n.credentials` arrays in `package.json` list, as compiled `dist/...js` paths. A new node or credential must be added there. `index.js` is intentionally empty.
-- A node's `credentials[].name` must match the `name` field of a class in `credentials/`. Existing workflows, including `examples/*.json`, refer to nodes and parameters by their `name`, so renaming one breaks them.
-- `Ethereum/commons.ts` and `Flow/commons.ts` each export a `Property` map of reusable parameter definitions, which nodes compose by spreading (`{ ...Property.Recipient, required: true }`). `nodes/commons.ts` is different: it holds the Lilypad job client shared by both Lilypad nodes.
+- n8n loads only what the `n8n.nodes` and `n8n.credentials` arrays in each package's `package.json` list, as compiled `dist/...js` paths. A new node or credential must be added there.
+- Dependencies are hoisted to the root `node_modules`, so a package can import something it does not declare and still work locally; `npm test` catches this.
+- Shared config is `tsconfig.base.json` (uses `${configDir}`, so TypeScript >= 5.5), `gulpfile.js` and `.eslintrc.js`.
+- A node's `credentials[].name` must match the `name` field of a class in `credentials/`. Existing workflows, including `examples/*.json`, refer to nodes as `<package name>.<node name>` and to parameters by `name`, so renaming any of these breaks them.
+- `Ethereum/commons.ts` and `Flow/commons.ts` each export a `Property` map of reusable parameter definitions, which nodes compose by spreading (`{ ...Property.Recipient, required: true }`). `packages/lilypad/nodes/commons.ts` is different: it holds the Lilypad job client shared by both Lilypad nodes.
 - Most node files start with `// @ts-nocheck`, so a passing `tsc` says little about them. ESLint ignores all `.js` files, including `Flow/utils.js` and `Flow/signer.js`.
 
 ### Ethereum

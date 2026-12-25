@@ -13,7 +13,8 @@ module.exports = {
 	parser: '@typescript-eslint/parser',
 
 	parserOptions: {
-		project: ['./tsconfig.json'],
+		project: ['./packages/*/tsconfig.json'],
+		tsconfigRootDir: __dirname,
 		sourceType: 'module',
 		extraFileExtensions: ['.json'],
 	},
@@ -30,7 +31,7 @@ module.exports = {
 			},
 		},
 		{
-			files: ['./credentials/**/*.ts'],
+			files: ['./packages/*/credentials/**/*.ts'],
 			plugins: ['eslint-plugin-n8n-nodes-base'],
 			extends: ['plugin:n8n-nodes-base/credentials'],
 			rules: {
@@ -39,7 +40,7 @@ module.exports = {
 			},
 		},
 		{
-			files: ['./nodes/**/*.ts'],
+			files: ['./packages/*/nodes/**/*.ts'],
 			plugins: ['eslint-plugin-n8n-nodes-base'],
 			extends: ['plugin:n8n-nodes-base/nodes'],
 			rules: {

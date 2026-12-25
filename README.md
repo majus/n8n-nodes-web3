@@ -6,9 +6,21 @@
 
 ## Installation
 
-The community package name is `@majus/n8n-nodes-web3`.
+Each integration is a separate community package, so install only what you need:
+
+| Package | Nodes |
+| --- | --- |
+| [`@majus/n8n-nodes-ethereum`](./packages/ethereum) | Ethereum Transaction builder, Ethereum Transaction executor |
+| [`@majus/n8n-nodes-farcaster`](./packages/farcaster) | Farcaster: Frame builder, Farcaster: Transaction builder |
+| [`@majus/n8n-nodes-flow`](./packages/flow) | Flow Query, Flow Mutate |
+| [`@majus/n8n-nodes-lilypad`](./packages/lilypad) | Lilypad Generic Job, Lilypad Llama3 Job |
+| [`@majus/n8n-nodes-squid`](./packages/squid) | Squid Router |
 
 Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes/installation/) in the n8n community nodes documentation.
+
+### Migrating from `@majus/n8n-nodes-web3`
+
+The combined package is superseded by the packages above. n8n identifies a node by its package name, so existing workflows must be updated: export the workflow, replace the `@majus/n8n-nodes-web3.` prefix of each node `type` with the new package name (e.g. `@majus/n8n-nodes-web3.squidRouter` becomes `@majus/n8n-nodes-squid.squidRouter`), then import it again. Node, parameter and credential type names are unchanged. Uninstall the combined package once no workflow uses it.
 
 ## Motivation
 
@@ -151,6 +163,22 @@ We plan for our future custom nodes handle common blockchain tasks like:
 Down the road, we’d love to expand even more—think support for non-EVM blockchains like Bitcoin and Solana, or adding tools for working directly with Solidity and managing ZK proofs.
 
 Eventually, we aim to have our nodes integrated into n8n’s core, joining the existing ~200 web2 service nodes and making blockchain automation a breeze for everyone.
+
+## Development
+
+This repository is an npm workspace; each package lives in `packages/`. Run from the root:
+
+```sh
+npm ci
+npm run build                          # all packages
+npm run build -w packages/flow         # one package
+npm run lint
+npm test                               # checks the built packages, so build first
+npm run release -- --workspaces        # build, lint, test and publish everything
+npm run release -- -w packages/flow    # same checks, publish one package
+```
+
+Bump versions before releasing, e.g. `npm version patch -w packages/flow`. npm rejects versions that are already published, so after the first release publish only the packages you bumped. Add `--dry-run` to preview.
 
 ## Resources
 
