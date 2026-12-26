@@ -19,7 +19,23 @@ Both take the Cadence code as a [Flow Interaction Template](https://developers.f
 
 ## Example
 
-Import [`flow-flix-balances.json`](https://github.com/majus/n8n-nodes-web3/blob/main/examples/flow-flix-balances.json) into an n8n workflow. It fetches all token balances of an account on Testnet and needs no credentials.
+[`flow-flix-balances.json`](https://github.com/majus/n8n-nodes-web3/blob/main/examples/flow-flix-balances.json) fetches all token balances of an account on Testnet with a FLIX template. It needs no credentials.
+
+![Flow example workflow](https://github.com/user-attachments/assets/62729a4f-ec3b-47cb-9acf-f56371e3f601)
+
+1. Create an empty workflow and import the file.
+1. Execute the workflow.
+1. Open the **Flow - Query** node to see the balances.
+
+[Watch the screencast](https://github.com/user-attachments/assets/f0909f80-1a19-4063-9747-a1ffe4eec23c)
+
+## Migrating from `@majus/n8n-nodes-web3`
+
+Credentials keep working, but the nodes in existing workflows have to be replaced:
+
+| Old node | Replacement |
+| --- | --- |
+| Flow Query, Flow Mutate | Flow node, Query and Mutate operations. A transaction that fails on chain now fails the node. |
 
 ## Licence
 

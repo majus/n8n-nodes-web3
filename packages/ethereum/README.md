@@ -28,7 +28,25 @@ If you connect this node to an AI agent as a tool, the agent can spend the funds
 
 ## Example
 
-Import [`ethereum-tx.json`](https://github.com/majus/n8n-nodes-web3/blob/main/examples/ethereum-tx.json) into an n8n workflow. It signs a transfer on Sepolia, then broadcasts it. Choose your credential in the first Ethereum node.
+[`ethereum-tx.json`](https://github.com/majus/n8n-nodes-web3/blob/main/examples/ethereum-tx.json) signs a transfer of 0.0001 ETH on Sepolia, then broadcasts it.
+
+![Ethereum example workflow](https://github.com/user-attachments/assets/d7dab2bb-df5c-4100-a1de-2e6833b9a559)
+
+1. Create an empty workflow and import the file.
+1. Open the **Sign Transaction** node, choose your Ethereum API credential and set the recipient.
+1. Execute the workflow.
+1. Open the **Broadcast Transaction** node to see the transaction receipt.
+
+[Watch the screencast](https://github.com/user-attachments/assets/3490764c-99f2-4142-84d3-223177c05e01)
+
+## Migrating from `@majus/n8n-nodes-web3`
+
+Credentials keep working, but the nodes in existing workflows have to be replaced:
+
+| Old node | Replacement |
+| --- | --- |
+| Ethereum: Transaction builder | Ethereum node, Sign operation |
+| Ethereum: Transaction executor | Ethereum node, Broadcast operation (or Send, to sign and send in one step) |
 
 ## Licence
 

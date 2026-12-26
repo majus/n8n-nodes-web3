@@ -22,7 +22,24 @@ The amount is in whole tokens, for example `0.1`. The node looks up the decimals
 
 ## Example
 
-Import [`squid-route.json`](https://github.com/majus/n8n-nodes-web3/blob/main/examples/squid-route.json) into an n8n workflow. It finds USDT on BNB Chain and USDC on Arbitrum and gets a swap route between them.
+[`squid-route.json`](https://github.com/majus/n8n-nodes-web3/blob/main/examples/squid-route.json) finds USDT on BNB Chain and USDC on Arbitrum and gets a swap route between them.
+
+![Squid example workflow](https://github.com/user-attachments/assets/5e66189f-f28b-4ac1-bb14-63a545c50da1)
+
+1. Create an empty workflow and import the file.
+1. Open the **Fetch tokens** and **Get Route** nodes and choose your Squid API credential in each.
+1. Execute the workflow.
+1. Open the **Get Route** node to see the route.
+
+[Watch the screencast](https://github.com/user-attachments/assets/c5f70fd8-20c4-4ada-a840-d6316be31123)
+
+## Migrating from `@majus/n8n-nodes-web3`
+
+Credentials keep working, but the nodes in existing workflows have to be replaced:
+
+| Old node | Replacement |
+| --- | --- |
+| Squid Router | Squid Router node from this package. Check the amounts: they now use the decimals of the token. |
 
 ## Licence
 
