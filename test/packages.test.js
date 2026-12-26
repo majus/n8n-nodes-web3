@@ -66,18 +66,35 @@ for (const id of fs.readdirSync(root)) {
 	});
 }
 
-test('examples use nodes that exist in the packages', () => {
-	const known = new Set();
+test('examples use nodes, versions and parameters that exist in the packages', () => {
+	const known = new Map();
 	for (const id of fs.readdirSync(root)) {
 		const dir = path.join(root, id);
 		const pkg = require(path.join(dir, 'package.json'));
 		for (const file of pkg.n8n.nodes) {
-			known.add(`${pkg.name}.${load(path.join(dir, file)).description.name}`);
+			const { description } = load(path.join(dir, file));
+			known.set(`${pkg.name}.${description.name}`, description);
 		}
 	}
 	for (const file of listFiles(path.resolve(root, '..', 'examples'), '.json')) {
-		for (const { type } of JSON.parse(fs.readFileSync(file, 'utf8')).nodes) {
-			if (type.startsWith('@majus/')) assert.ok(known.has(type), `${file}: unknown node ${type}`);
+		for (const node of JSON.parse(fs.readFileSync(file, 'utf8')).nodes) {
+			if (!node.type.startsWith('@majus/')) continue;
+			const description = known.get(node.type);
+			assert.ok(description, `${file}: unknown node ${node.type}`);
+			assert.ok([description.version].flat().includes(node.typeVersion), `${file}: ${node.name}`);
+			const { operation } = node.parameters;
+			for (const [name, value] of Object.entries(node.parameters)) {
+				const property = description.properties.find(
+					(candidate) =>
+						candidate.name === name &&
+						(candidate.displayOptions?.show?.operation?.includes(operation) ?? true),
+				);
+				assert.ok(property, `${file}: ${node.name} has no parameter ${name} for ${operation}`);
+				if (property.type === 'options') {
+					const values = property.options.map((option) => option.value);
+					assert.ok(values.includes(value), `${file}: ${node.name} has invalid ${name} ${value}`);
+				}
+			}
 		}
 	}
 });

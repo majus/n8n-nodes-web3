@@ -40,6 +40,7 @@
     },
     {
       "parameters": {
+        "operation": "route",
         "sender": "0xCa5a940E87cC4D4cC9F5F749c58a4DDcA79a3328",
         "recipient": "0xCa5a940E87cC4D4cC9F5F749c58a4DDcA79a3328",
         "sourceChain": "={{ $json.tokens[0].chainId }}",
@@ -56,13 +57,7 @@
         -560
       ],
       "id": "4d76f902-b654-40a1-997b-31747161529b",
-      "name": "Get Route",
-      "credentials": {
-        "squidApi": {
-          "id": "YPztnW2PWlIALtuz",
-          "name": "Squid account"
-        }
-      }
+      "name": "Get Route"
     },
     {
       "parameters": {
@@ -75,13 +70,7 @@
         -560
       ],
       "id": "bc1c9555-d810-44f5-b667-d1f4ddb20e7a",
-      "name": "Fetch tokens",
-      "credentials": {
-        "squidApi": {
-          "id": "YPztnW2PWlIALtuz",
-          "name": "Squid account"
-        }
-      }
+      "name": "Fetch tokens"
     },
     {
       "parameters": {
@@ -295,10 +284,6 @@
     "executionOrder": "v1"
   },
   "versionId": "7a1d567e-3427-4485-92fb-d387a18ce2ae",
-  "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "9a127041ab2c0a456c612db2c737ce582ec8f8dd14205bcdca991d2585b3c019"
-  },
   "id": "UznFdOTbrtAMmtAi",
   "tags": [
     {
